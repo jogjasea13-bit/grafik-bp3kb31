@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard Pencapaian DP3AP2KB Kota Surakarta</title>
+  <link rel="icon" href="data:image/svg+xml,%F0%9F%93%8A" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root{ --ink:#0a244d; --card:#fff; --soft: rgba(0,0,0,.06); --muted: rgba(0,0,0,.60); --chip: rgba(255,0,130,.26); }
+    body{ margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background:#f6f7fb; color:#111; }
+    .container{ max-width:1200px; margin:0 auto; padding:0 16px 32px; }
+    .dp-topbar{ position: sticky; top:0; z-index:9999; width:100%; background: rgba(10,36,77,.95); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,.10); }
+    .dp-topbar-inner{ max-width:1200px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:12px; }
+    .brand-text{ color:#fff; font-weight:800; opacity:.95; font-size:14px; letter-spacing:.2px; }
+
+    .dp-hero{ margin:0; border-radius:0 0 18px 18px; overflow:hidden; border:1px solid rgba(0,0,0,.06); box-shadow: 0 10px 28px rgba(0,0,0,.10); }
+    .dp-hero-bg{ position:relative; min-height:310px; background-image:
+      linear-gradient(90deg, rgba(6,23,51,.72), rgba(6,23,51,.35)),
+      linear-gradient(90deg, #1a2a6c, #0b4f6c);
+      background-size:cover; background-position:center; }
+    .dp-hero-content{ position:absolute; left:18px; right:18px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:22px; }
+    .dp-hero-title{ color:#fff; font-size:44px; font-weight:900; letter-spacing:.6px; line-height:1.05; text-transform:uppercase; text-shadow: 0 10px 30px rgba(0,0,0,.45); }
+    .dp-hero-sub{ color: rgba(255,255,255,.92); font-size:16px; font-weight:600; }
+    .dp-chip{ display:inline-flex; width:fit-content; padding:8px 12px; border-radius:999px; background: var(--chip); border: 1px solid rgba(255,0,130,.35); color: rgba(255,255,255,.95); font-weight:800; font-size:13px; }
+
+    .infobar{ margin-top:14px; padding:12px 14px; border-radius:14px; background: rgba(33,150,243,.10); border:1px solid rgba(33,150,243,.20); }
+    .tabs{ display:flex; flex-wrap:wrap; gap:10px; padding:10px 8px; border-radius:14px; background: rgba(10,36,77,.06); border:1px solid rgba(10,36,77,.10); margin-top:18px; }
+    .tab{ border-radius:999px; padding:10px 14px; font-weight:800; border:1px solid rgba(10,36,77,.18); background: rgba(255,255,255,.75); box-shadow:0 8px 18px rgba(0,0,0,.06); cursor:pointer; transition: transform .08s ease-in-out; user-select:none; }
+    .tab:hover{ transform: translateY(-1px); border-color: rgba(10,36,77,.35); }
+    .tab.active{ background: rgba(10,36,77,.96); color:#fff; border:1px solid rgba(255,255,255,.15); box-shadow: 0 12px 26px rgba(10,36,77,.28); }
+
+    .section-title{ display:flex; align-items:center; gap:10px; margin:16px 0 10px; }
+    .badge{ width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,.04); border:1px solid rgba(0,0,0,.06); font-size:18px; }
+    .section-title h2{ margin:0; font-size:28px; letter-spacing:.2px; }
+
+    .grid{ display:grid; grid-template-columns: 1.1fr 2.9fr; gap:18px; align-items:start; margin-top:8px; }
+    @media (max-width:980px){ .grid{ grid-template-columns:1fr; } .dp-hero-title{ font-size:34px; } }
+
+    .card{ background: var(--card); border:1px solid var(--soft); border-radius:14px; padding:14px; box-shadow:0 8px 18px rgba(0,0,0,.06); }
+    .subhead{ display:flex; align-items:center; gap:10px; margin:0 0 8px; }
+    .subicon{ width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,.03); border:1px solid rgba(0,0,0,.06); font-size:18px; }
+    .subhead h3{ margin:0; font-size:22px; }
+
+    .field label{ display:block; font-weight:800; margin-bottom:6px; }
+    select{ width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--soft); background:#fff; font-weight:700; outline:none; }
+
+    .metrics{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
+    .metric{ background: rgba(0,0,0,.02); border:1px solid rgba(0,0,0,.06); padding:12px 12px; border-radius:14px; }
+    .metric .label{ font-weight:800; color: var(--muted); }
+    .metric .value{ font-weight:900; font-size:22px; margin-top:4px; }
+    .metrics-2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .smallcap{ margin-top:8px; font-size:13px; opacity:.75; }
+
+    .expander{ margin-top:14px; }
+    .expander summary{ cursor:pointer; font-weight:900; padding:12px 14px; border-radius:14px; background: rgba(0,0,0,.02); border:1px solid rgba(0,0,0,.06); }
+    table{ width:100%; border-collapse:collapse; margin-top:10px; background:#fff; border-radius:14px; overflow:hidden; border:1px solid var(--soft); }
+    th, td{ padding:10px 10px; border-bottom:1px solid rgba(0,0,0,.06); text-align:left; font-size:14px; }
+    th{ background: rgba(10,36,77,.06); font-weight:900; }
+
+    .toolbar{ display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:10px; flex-wrap:wrap; }
+    .btn{ display:inline-flex; align-items:center; gap:8px; border-radius:12px; padding:10px 12px; border:1px solid var(--soft); background:#fff; font-weight:900; cursor:pointer; }
+
+    .note-box{ background: rgba(0,0,0,.02); border:1px solid rgba(0,0,0,.06); border-radius:14px; padding:14px 14px; margin-top:12px; }
+
+    /* ✅ SECTION LOGO (tambahan) */
+    .partners-card{ margin-top:16px; }
+    .partners-title{ display:flex; align-items:center; gap:10px; margin:0 0 10px; }
+    .partners-title .icon{ width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,.03); border:1px solid rgba(0,0,0,.06); font-size:18px; }
+    .partners-title h3{ margin:0; font-size:22px; }
+    .partners-grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:22px;
+      padding:10px 6px 4px;
+      align-items:start;
+      justify-items:center;
+    }
+    @media (max-width:900px){
+      .partners-grid{ grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width:520px){
+      .partners-grid{ grid-template-columns: 1fr; }
+    }
+    .partner{
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      padding:10px 10px;
+      border-radius:14px;
+      background: rgba(0,0,0,.02);
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .partner img{
+      width:66px;
+      height:66px;
+      object-fit:contain;
+      border-radius:12px;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.06);
+      padding:8px;
+    }
+    .partner .name{
+      font-weight:900;
+      text-align:center;
+      line-height:1.15;
+    }
+    .footer-bar{
+      margin-top:14px;
+      padding:14px 14px;
+      border-radius:14px;
+      background: rgba(10,36,77,.96);
+      color:#fff;
+      text-align:center;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:0 12px 26px rgba(10,36,77,.18);
+      font-weight:800;
+    }
+  </style>
+</head>
+<body>
+  <div class="dp-topbar">
+    <div class="dp-topbar-inner">
+      <div class="brand-text">DP3AP2KB Kota Surakarta</div>
+    </div>
+  </div>
+
+  <div class="dp-hero">
+    <div class="dp-hero-bg">
+      <div class="dp-hero-content">
+        <div class="dp-hero-title">Dashboard Pencapaian<br/>DP3AP2KB Kota Surakarta</div>
+        <div class="dp-hero-sub">Dashboard interaktif • Data sinkron dari Google Sheets</div>
+        <div class="dp-chip">#MELINDUNGIBERDAYABERENCANA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="infobar">
+      💡 <b>Data disinkronkan langsung dari Google Sheets.</b>
+      Pastikan <i>credentials.json</i> tersedia di server dan akses Sheet sudah benar.
+    </div>
+
+    <div id="tabs" class="tabs"></div>
+
+    <div class="section-title">
+      <div class="badge">🧾</div>
+      <h2 id="reportTitle">Laporan</h2>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="subhead">
+          <div class="subicon">🧰</div>
+          <h3>Kontrol</h3>
+        </div>
+
+        <div class="field">
+          <label for="indicator">Pilih Indikator:</label>
+          <select id="indicator"></select>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="chartType">Pilih Tipe Chart:</label>
+          <select id="chartType">
+            <option value="bar" selected>Bar (Berwarna)</option>
+            <option value="barh">Bar Horizontal</option>
+            <option value="line">Line</option>
+            <option value="area">Area</option>
+            <option value="scatter">Scatter</option>
+            <option value="pie">Pie (Komposisi)</option>
+          </select>
+        </div>
+
+        <div id="targetWrap" class="field" style="margin-top:10px; display:flex; gap:10px; align-items:center;">
+          <input type="checkbox" id="showTarget" checked />
+          <label for="showTarget" style="margin:0; font-weight:800;">Tampilkan Garis Target 2026 (khusus Presentase)</label>
+        </div>
+
+        <div class="metrics" style="margin-top:12px;">
+          <div class="metric">
+            <div class="label" id="totalLabel">Total</div>
+            <div class="value" id="totalValue">-</div>
+          </div>
+          <div class="metrics-2">
+            <div class="metric">
+              <div class="label">Rata-rata</div>
+              <div class="value" id="avgValue">-</div>
+            </div>
+            <div class="metric">
+              <div class="label">Max</div>
+              <div class="value" id="maxValue">-</div>
+            </div>
+          </div>
+          <div class="metrics-2">
+            <div class="metric">
+              <div class="label">Min</div>
+              <div class="value" id="minValue">-</div>
+            </div>
+            <div class="metric">
+              <div class="label">Baris Data</div>
+              <div class="value" id="rowsValue">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="smallcap">Catatan: Total KPI dihitung dari df_plot.</div>
+      </div>
+
+      <div class="card">
+        <div class="subhead">
+          <div class="subicon">📈</div>
+          <h3>Grafik</h3>
+        </div>
+
+        <div id="chart" style="width:100%;height:460px;"></div>
+        <div id="extraNotes"></div>
+      </div>
+    </div>
+
+    <details class="expander" id="tableExpander">
+      <summary>📋 Lihat Data Tabel (Detail + Download)</summary>
+      <div class="toolbar">
+        <div><b>Data Asli (sesuai Google Sheets):</b></div>
+        <button class="btn" id="downloadCsv" type="button">⬇️ Download CSV</button>
+      </div>
+      <div style="overflow:auto; max-height:520px;">
+        <table id="dataTable"></table>
+      </div>
+    </details>
+
+    <!-- ✅ TAMBAHAN: LOGO SECTION (posisi setelah data table) -->
+    <div class="card partners-card">
+      <div class="partners-title">
+        <div class="icon">🤝</div>
+        <h3>Mitra & Kolaborasi</h3>
+      </div>
+
+      <div class="partners-grid">
+        <div class="partner">
+          <img src="assets/logos/kemendukbangga-bkkbn.png" alt="Kemendukbangga/BKKBN" />
+          <div class="name">Kemendukbangga/BKKBN</div>
+        </div>
+
+        <div class="partner">
+          <img src="assets/logos/kemen-pppa.png" alt="Kementerian PPPA" />
+          <div class="name">Kementerian PPPA</div>
+        </div>
+
+        <div class="partner">
+          <img src="assets/logos/kemendukbangga-bkkbn-jateng.png" alt="Kemendukbangga/BKKBN Jateng" />
+          <div class="name">Kemendukbangga/BKKBN Jateng</div>
+        </div>
+
+        <div class="partner">
+          <img src="assets/logos/dp3ap2kb-jateng.png" alt="DP3AP2KB Jawa Tengah" />
+          <div class="name">DP3AP2KB Jawa Tengah</div>
+        </div>
+
+        <div class="partner">
+          <img src="assets/logos/pemkot-surakarta.png" alt="Pemerintah Kota Surakarta" />
+          <div class="name">Pemerintah Kota Surakarta</div>
+        </div>
+
+        <div class="partner">
+          <img src="assets/logos/sippn.png" alt="SIPPN" />
+          <div class="name">SIPPN</div>
+        </div>
+
+        <div class="partner">
+          <img src="assets/logos/satukan-solo.png" alt="Satukan Solo" />
+          <div class="name">Satukan Solo</div>
+        </div>
+
+        <div class="partner">
+          <img src="assets/logos/forum-anak-surakarta.png" alt="Forum Anak Surakarta" />
+          <div class="name">Forum Anak Surakarta</div>
+        </div>
+
+        <div class="partner">
+          <img src="assets/logos/genre-surakarta.png" alt="Genre Surakarta" />
+          <div class="name">Genre Surakarta</div>
+        </div>
+      </div>
+
+      <div class="footer-bar">© Copyright 2026 | DP3AP2KB Surakarta | All right reserved.</div>
+    </div>
+    <!-- ✅ END LOGO SECTION -->
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
